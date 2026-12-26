@@ -12,7 +12,6 @@ import { Text } from '~/components/text';
 import { Transition } from '~/components/transition';
 import { Fragment, useState } from 'react';
 import { media } from '~/utils/style';
-import katakana from './katakana.svg';
 import styles from './profile.module.css';
 
 const ProfileText = ({ visible, titleId }) => (
@@ -88,8 +87,21 @@ export const Profile = ({ id, visible, sectionRef }) => {
                   sizes={`(max-width: ${media.mobile}px) 100vw, 480px`}
                   alt="Me smiling like a goofball at the Qwilr office in Sydney"
                 />
-                <svg className={styles.svg} data-visible={visible} viewBox="0 0 136 766">
-                  <use href={`${katakana}#katakana-profile`} />
+                <svg
+                  aria-hidden="true"
+                  className={styles.svg}
+                  data-visible={visible}
+                  viewBox="0 0 136 766"
+                >
+                  <text
+                    transform="translate(122 766) rotate(-90)"
+                    fontSize="155"
+                    fontWeight="700"
+                    textLength="766"
+                    lengthAdjust="spacingAndGlyphs"
+                  >
+                    Profile
+                  </text>
                 </svg>
               </div>
             </div>
