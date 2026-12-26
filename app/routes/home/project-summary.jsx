@@ -11,7 +11,6 @@ import { useWindowSize } from '~/hooks';
 import { Suspense, lazy, useState } from 'react';
 import { cssProps, media } from '~/utils/style';
 import { useHydrated } from '~/hooks/useHydrated';
-import katakana from './katakana.svg';
 import styles from './project-summary.module.css';
 
 const Model = lazy(() =>
@@ -47,10 +46,10 @@ export function ProjectSummary({
     setModelLoaded(true);
   }
 
-  function renderKatakana(device, visible) {
+  function renderProjectLabel(device, visible) {
     return (
       <svg
-        type="project"
+        aria-hidden="true"
         data-visible={visible && modelLoaded}
         data-light={theme === 'light'}
         style={cssProps({ opacity: svgOpacity })}
@@ -58,7 +57,15 @@ export function ProjectSummary({
         data-device={device}
         viewBox="0 0 751 136"
       >
-        <use href={`${katakana}#katakana-project`} />
+        <text
+          y="122"
+          fontSize="155"
+          fontWeight="700"
+          textLength="751"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          Project
+        </text>
       </svg>
     );
   }
@@ -103,7 +110,7 @@ export function ProjectSummary({
       <div className={styles.preview}>
         {model.type === 'laptop' && (
           <>
-            {renderKatakana('laptop', visible)}
+            {renderProjectLabel('laptop', visible)}
             <div className={styles.model} data-device="laptop">
               {!modelLoaded && (
                 <Loader center className={styles.loader} data-visible={visible} />
@@ -133,7 +140,7 @@ export function ProjectSummary({
         )}
         {model.type === 'phone' && (
           <>
-            {renderKatakana('phone', visible)}
+            {renderProjectLabel('phone', visible)}
             <div className={styles.model} data-device="phone">
               {!modelLoaded && (
                 <Loader center className={styles.loader} data-visible={visible} />
