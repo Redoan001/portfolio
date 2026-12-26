@@ -21,6 +21,8 @@ Once it's done start up a local server with:
 npm run dev
 ```
 
+Open [http://localhost:3000/](http://localhost:3000/) to view the portfolio.
+
 To view the components storybook:
 
 ```bash
