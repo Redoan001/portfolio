@@ -20,22 +20,22 @@ export const navLinks = [
 export const socialLinks = [
   {
     label: 'LinkedIn',
-    url: 'https://www.linkedin.com/',
+    url: 'https://www.linkedin.com/in/mdredoan/',
     icon: 'linkedin',
   },
   {
     label: 'Facebook',
-    url: 'https://www.facebook.com/',
+    url: 'https://www.facebook.com/redoanbin.rafi',
     icon: 'facebook',
   },
   {
     label: 'YouTube',
-    url: 'https://www.youtube.com/',
+    url: 'https://www.youtube.com/@Redoan47',
     icon: 'youtube',
   },
   {
     label: 'Instagram',
-    url: 'https://www.instagram.com/',
+    url: 'https://www.instagram.com/mdredoan001',
     icon: 'instagram',
   },
 ];

@@ -35,6 +35,20 @@
     }
   }
 
+  [data-theme='light'] {
+    --navbarLogo: url('/logo-white-bg.png');
+  }
+
+  [data-theme='dark'] {
+    --navbarLogo: url('/logo-black-bg.png');
+  }
+
+  .logoImage {
+    width: 80px;
+    aspect-ratio: 44 / 13;
+    background: var(--navbarLogo) center / contain no-repeat;
+  }
+
   .nav {
     display: flex;
     flex-direction: column;
