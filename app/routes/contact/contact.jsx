@@ -14,8 +14,6 @@ import { useRef } from 'react';
 import { cssProps, msToNum, numToMs } from '~/utils/style';
 import { baseMeta } from '~/utils/meta';
 import { Form, useActionData, useNavigation } from '@remix-run/react';
-import { json } from '@remix-run/cloudflare';
-import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import styles from './contact.module.css';
 
 export const meta = () => {
@@ -29,16 +27,11 @@ export const meta = () => {
 const MAX_EMAIL_LENGTH = 512;
 const MAX_MESSAGE_LENGTH = 4096;
 const EMAIL_PATTERN = /(.+)@(.+){2,}\.(.+){2,}/;
+const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
+const SEND_ERROR = 'Your message couldn’t be sent. Please try again later.';
 
-export async function action({ context, request }) {
-  const ses = new SESClient({
-    region: 'us-east-1',
-    credentials: {
-      accessKeyId: context.cloudflare.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: context.cloudflare.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
+// Web3Forms only accepts browser submissions on its free plan, so this runs client-side
+export async function clientAction({ request }) {
   const formData = await request.formData();
   const isBot = String(formData.get('name'));
   const email = String(formData.get('email'));
@@ -46,9 +39,9 @@ export async function action({ context, request }) {
   const errors = {};
 
   // Return without sending if a bot trips the honeypot
-  if (isBot) return json({ success: true });
+  if (isBot) return { success: true };
 
-  // Handle input validation on the server
+  // Handle input validation
   if (!email || !EMAIL_PATTERN.test(email)) {
     errors.email = 'Please enter a valid email address.';
   }
@@ -66,31 +59,40 @@ export async function action({ context, request }) {
   }
 
   if (Object.keys(errors).length > 0) {
-    return json({ errors });
+    return { errors };
   }
 
-  // Send email via Amazon SES
-  await ses.send(
-    new SendEmailCommand({
-      Destination: {
-        ToAddresses: [context.cloudflare.env.EMAIL],
-      },
-      Message: {
-        Body: {
-          Text: {
-            Data: `From: ${email}\n\n${message}`,
-          },
-        },
-        Subject: {
-          Data: `Portfolio message from ${email}`,
-        },
-      },
-      Source: `Portfolio <${context.cloudflare.env.FROM_EMAIL}>`,
-      ReplyToAddresses: [email],
-    })
-  );
+  const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
 
-  return json({ success: true });
+  if (!accessKey) {
+    console.error('VITE_WEB3FORMS_ACCESS_KEY is not set');
+    return { errors: { form: SEND_ERROR } };
+  }
+
+  // Send email via Web3Forms
+  try {
+    const response = await fetch(WEB3FORMS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: `Portfolio message from ${email}`,
+        email,
+        message,
+      }),
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      console.error('Web3Forms rejected the message', response.status, result);
+      return { errors: { form: SEND_ERROR } };
+    }
+  } catch (error) {
+    console.error('Failed to reach Web3Forms', error);
+    return { errors: { form: SEND_ERROR } };
+  }
+
+  return { success: true };
 }
 
 export const Contact = () => {
@@ -106,12 +108,7 @@ export const Contact = () => {
     <Section className={styles.contact}>
       <Transition unmount in={!actionData?.success} timeout={1600}>
         {({ status, nodeRef }) => (
-          <Form
-            viewTransition
-            className={styles.form}
-            method="post"
-            ref={nodeRef}
-          >
+          <Form viewTransition className={styles.form} method="post" ref={nodeRef}>
             <Heading
               className={styles.title}
               data-status={status}
@@ -176,6 +173,7 @@ export const Contact = () => {
                       <Icon className={styles.formErrorIcon} icon="error" />
                       {actionData?.errors?.email}
                       {actionData?.errors?.message}
+                      {actionData?.errors?.form}
                     </div>
                   </div>
                 </div>
