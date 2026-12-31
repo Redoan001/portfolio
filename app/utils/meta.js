@@ -1,5 +1,6 @@
 import config from '~/config.json';
 
+// Add a `twitter` handle (e.g. "@name") to config.json to output the account tags
 const { name, url, twitter } = config;
 const defaultOgImage = `${url}/social-image.png`;
 
@@ -8,6 +9,7 @@ export function baseMeta({
   description,
   prefix = name,
   ogImage = defaultOgImage,
+  ogImageHeight = 630,
 }) {
   const titleText = [prefix, title].filter(Boolean).join(' | ');
 
@@ -17,18 +19,21 @@ export function baseMeta({
     { name: 'author', content: name },
     { property: 'og:image', content: ogImage },
     { property: 'og:image:alt', content: 'Banner for the site' },
-    { property: 'og:image:width', content: '1280' },
-    { property: 'og:image:height', content: '800' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: String(ogImageHeight) },
     { property: 'og:title', content: titleText },
     { property: 'og:site_name', content: name },
     { property: 'og:type', content: 'website' },
-    { property: 'og:url', content: url },
     { property: 'og:description', content: description },
     { property: 'twitter:card', content: 'summary_large_image' },
     { property: 'twitter:description', content: description },
     { property: 'twitter:title', content: titleText },
-    { property: 'twitter:site', content: url },
-    { property: 'twitter:creator', content: twitter },
     { property: 'twitter:image', content: ogImage },
+    ...(twitter
+      ? [
+          { property: 'twitter:site', content: twitter },
+          { property: 'twitter:creator', content: twitter },
+        ]
+      : []),
   ];
 }
