@@ -22,7 +22,13 @@ export async function loader({ request }) {
 
 export function meta({ data }) {
   const { title, abstract } = data.frontmatter;
-  return baseMeta({ title, description: abstract, prefix: '', ogImage: data.ogImage });
+  return baseMeta({
+    title,
+    description: abstract,
+    prefix: '',
+    ogImage: data.ogImage,
+    ogImageHeight: 675,
+  });
 }
 
 export default function Articles() {
