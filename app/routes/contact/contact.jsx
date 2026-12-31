@@ -27,6 +27,9 @@ export const meta = () => {
 const MAX_EMAIL_LENGTH = 512;
 const MAX_MESSAGE_LENGTH = 4096;
 const EMAIL_PATTERN = /(.+)@(.+){2,}\.(.+){2,}/;
+const MAX_NUMBER_LENGTH = 32;
+// Allows an optional leading +, then 7-15 digits with common separators
+const NUMBER_PATTERN = /^\+?(?:[\s().-]*\d){7,15}[\s().-]*$/;
 const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 const SEND_ERROR = 'Your message couldn’t be sent. Please try again later.';
 
@@ -35,7 +38,8 @@ export async function clientAction({ request }) {
   const formData = await request.formData();
   const isBot = String(formData.get('name'));
   const email = String(formData.get('email'));
-  const message = String(formData.get('message'));
+  const number = String(formData.get('number')).trim();
+  const message = String(formData.get('message')).trim();
   const errors = {};
 
   // Return without sending if a bot trips the honeypot
@@ -44,6 +48,10 @@ export async function clientAction({ request }) {
   // Handle input validation
   if (!email || !EMAIL_PATTERN.test(email)) {
     errors.email = 'Please enter a valid email address.';
+  }
+
+  if (number.length > MAX_NUMBER_LENGTH || !NUMBER_PATTERN.test(number)) {
+    errors.number = 'Please enter a valid phone number.';
   }
 
   if (!message) {
@@ -78,6 +86,7 @@ export async function clientAction({ request }) {
         access_key: accessKey,
         subject: `Portfolio message from ${email}`,
         email,
+        number,
         message,
       }),
     });
@@ -98,6 +107,7 @@ export async function clientAction({ request }) {
 export const Contact = () => {
   const errorRef = useRef();
   const email = useFormInput('');
+  const number = useFormInput('');
   const message = useFormInput('');
   const initDelay = tokens.base.durationS;
   const actionData = useActionData();
@@ -144,6 +154,18 @@ export const Contact = () => {
             />
             <Input
               required
+              className={styles.input}
+              data-status={status}
+              style={getDelay(tokens.base.durationXS, initDelay, 1.5)}
+              autoComplete="tel"
+              label="Number"
+              type="tel"
+              name="number"
+              maxLength={MAX_NUMBER_LENGTH}
+              {...number}
+            />
+            <Input
+              required
               multiline
               className={styles.input}
               data-status={status}
@@ -171,9 +193,7 @@ export const Contact = () => {
                   <div className={styles.formErrorContent} ref={errorRef}>
                     <div className={styles.formErrorMessage}>
                       <Icon className={styles.formErrorIcon} icon="error" />
-                      {actionData?.errors?.email}
-                      {actionData?.errors?.message}
-                      {actionData?.errors?.form}
+                      {Object.values(actionData?.errors ?? {}).join(' ')}
                     </div>
                   </div>
                 </div>
