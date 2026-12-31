@@ -54,5 +54,5 @@ I do not give permission to present any of my projects as your own (this is bein
 <details>
   <summary>How do I get the contact form to work?</summary>
   
-  To get the contact form working create an AWS account and set up SES (Simple Email service). Then plug in your details into `.dev.vars.example` and rename it to `.dev.vars`. You'll also need to add these as enviroment variables in the Cloudflare dashboard for it to work in production. Or if you don't mind sending through gmail use [nodemailer](https://nodemailer.com/) instead.
+  The form sends through [Web3Forms](https://web3forms.com/). Create an access key there using the email address that should receive messages, then copy `.env.example` to `.env` and paste the key in. The key is built into the client bundle (it's designed to be public), so `VITE_WEB3FORMS_ACCESS_KEY` must be set wherever the site is built. If Cloudflare builds the site from git, add it as a build environment variable in the dashboard, then redeploy.
 </details>
