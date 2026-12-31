@@ -44,9 +44,11 @@
   }
 
   .logoImage {
-    width: 80px;
-    aspect-ratio: 44 / 13;
-    background: var(--navbarLogo) center / contain no-repeat;
+    width: 64px;
+    aspect-ratio: 964 / 735;
+
+    /* Position and size crop out the transparent margins in the square images */
+    background: var(--navbarLogo) 50% 57.4% / 130.1% auto no-repeat;
   }
 
   .nav {
